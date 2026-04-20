@@ -1,0 +1,72 @@
+# Sample API Error Logs — Practice Reading These
+
+These are realistic API error logs in a format similar to what you'd see in Datadog, CloudWatch, or a custom logging system. Practice identifying patterns, severity, and escalation signals.
+
+---
+
+## Log Format
+```
+[TIMESTAMP] [LEVEL] [SERVICE] endpoint=<path> method=<HTTP_METHOD> status=<code> user_id=<id> response_ms=<time> message="<detail>"
+```
+
+---
+
+## Sample Logs
+
+```
+[2026-04-20T06:12:33Z] INFO  api-gateway  endpoint=/api/v1/balance method=GET  status=200 user_id=1001 response_ms=88   message="Request successful"
+[2026-04-20T06:15:44Z] WARN  api-gateway  endpoint=/api/v1/transfer method=POST status=422 user_id=1042 response_ms=310  message="Validation failed: amount exceeds daily limit of 100000 NGN"
+[2026-04-20T06:17:02Z] ERROR api-gateway  endpoint=/api/v1/transfer method=POST status=500 user_id=1088 response_ms=4521 message="Internal server error: database connection timeout after 4500ms"
+[2026-04-20T06:17:03Z] ERROR api-gateway  endpoint=/api/v1/transfer method=POST status=500 user_id=1090 response_ms=4498 message="Internal server error: database connection timeout after 4498ms"
+[2026-04-20T06:17:04Z] ERROR api-gateway  endpoint=/api/v1/transfer method=POST status=500 user_id=1092 response_ms=4612 message="Internal server error: database connection timeout after 4612ms"
+[2026-04-20T06:18:15Z] WARN  api-gateway  endpoint=/api/v1/auth/login method=POST status=401 user_id=null response_ms=115  message="Invalid credentials: email not found"
+[2026-04-20T06:20:00Z] ERROR api-gateway  endpoint=/api/v1/webhooks method=POST status=502 user_id=null response_ms=9812 message="Bad gateway: upstream payment processor unreachable"
+[2026-04-20T06:20:01Z] ERROR api-gateway  endpoint=/api/v1/webhooks method=POST status=502 user_id=null response_ms=9934 message="Bad gateway: upstream payment processor unreachable"
+[2026-04-20T06:21:10Z] INFO  api-gateway  endpoint=/api/v1/transfer method=POST status=201 user_id=1005 response_ms=243  message="Transfer initiated successfully ref=TXN-999-ZZZ"
+[2026-04-20T06:22:45Z] WARN  api-gateway  endpoint=/api/v1/transfer method=POST status=403 user_id=1033 response_ms=95   message="Forbidden: account suspended — contact support"
+[2026-04-20T06:25:00Z] WARN  api-gateway  endpoint=/api/v1/transfer method=POST status=429 user_id=1077 response_ms=45   message="Rate limit exceeded: 1000 requests/hour. Retry-After: 300s"
+[2026-04-20T06:30:12Z] ERROR api-gateway  endpoint=/api/v1/transfer method=POST status=500 user_id=1101 response_ms=6100 message="Internal server error: null pointer exception at PaymentService.java:142"
+[2026-04-20T06:35:00Z] INFO  api-gateway  endpoint=/api/v1/account/verify method=GET status=200 user_id=1001 response_ms=134  message="KYC verification status returned"
+[2026-04-20T06:38:22Z] WARN  api-gateway  endpoint=/api/v1/account/verify method=GET status=404 user_id=null response_ms=200  message="User account not found for id=99999"
+[2026-04-20T06:40:00Z] ERROR api-gateway  endpoint=/api/v1/transfer method=POST status=500 user_id=1088 response_ms=5200 message="Internal server error: database connection timeout after 5200ms"
+```
+
+---
+
+## 🔍 Practice Questions
+
+Use the logs above to answer these:
+
+**1. Incident Detection**
+> At 06:17, three 500 errors occurred back-to-back within 2 seconds. What does this pattern suggest, and what should you do?
+
+**2. Root Cause Analysis**
+> User 1033 received a 403 error. What is the likely cause and what's your first support action?
+
+**3. Escalation Decision**
+> Which log entries would you escalate to engineering immediately? List them with your reason.
+
+**4. User Communication**
+> User 1077 contacts support saying "your API stopped working." Based on the logs, what happened and how do you explain it?
+
+**5. Pattern Recognition**
+> One endpoint is generating the most errors. Which one? What are the different failure modes you can see for it?
+
+---
+
+## 🔑 Answer Key
+
+<details>
+<summary>Click to reveal answers</summary>
+
+**1.** Three consecutive 500 database timeouts in 2 seconds = likely a database connectivity issue, not a single user problem. This is an incident — escalate immediately to engineering with timestamps, endpoint, and response times.
+
+**2.** 403 = account suspended. First action: look up user_id 1033 in the database to confirm suspension status, check if it was intentional, and review any open tickets from this user.
+
+**3.** Escalate: all 500 errors (06:17:02, 06:17:03, 06:17:04, 06:30:12, 06:40:00) and both 502 errors (06:20:00, 06:20:01). The 500s suggest a database issue; the 502s suggest the payment processor is down.
+
+**4.** "Our logs show your API key hit the rate limit of 1,000 requests/hour at 06:25. Your access was temporarily paused and would have resumed after 5 minutes. To avoid this, implement exponential backoff or reduce request frequency."
+
+**5.** `/api/v1/transfer` (POST) — it appears 8 times with errors: 422 (validation), 500 (DB timeout ×3), 403 (suspended account), 429 (rate limit), 500 (null pointer).
+
+</details>
