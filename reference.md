@@ -18,9 +18,9 @@
 
 | Code | Name | What It Means | Support Action |
 |---|---|---|---|
-| 301 | Moved Permanently | Endpoint has changed | Advise customer to update their base URL |
+| 301 | Moved Permanently, resource has a new permanent url| Endpoint has changed | Advise customer to update their base URL |
 | 302 | Found (Redirect) | Temporary redirect | Check if client follows redirects |
-| 304 | Not Modified | Cached response still valid | Clear cache if stale data suspected |
+| 304 | Not Modified | Cached response still valid, use cached version | Clear cache if stale data suspected |
 
 ---
 
@@ -30,9 +30,9 @@ These errors mean **the request itself is wrong.** Start debugging on the custom
 
 | Code | Name | Common Cause | Support Steps |
 |---|---|---|---|
-| 400 | Bad Request | Malformed JSON, missing required field | Ask customer to share exact request payload; validate against API docs |
+| 400 | Bad Request, missing or incorrect data| Malformed JSON, missing required field | Ask customer to share exact request payload; validate against API docs |
 | 401 | Unauthorized | Missing or expired API key / token | Ask customer to regenerate API key; check token expiry |
-| 403 | Forbidden | Valid credentials but no permission | Check if account has required role/plan; check if account is suspended |
+| 403 | Forbidden | Valid credentials but no permission, not allowed | Check if account has required role/plan; check if account is suspended |
 | 404 | Not Found | Wrong endpoint URL or resource deleted | Confirm correct endpoint from API docs; check if resource ID exists |
 | 405 | Method Not Allowed | Using GET instead of POST (or vice versa) | Check HTTP method in API docs |
 | 409 | Conflict | Duplicate entry, resource already exists | Check if customer is retrying a successful request |
